@@ -67,6 +67,10 @@ Whisper uses an Apple GPU (MPS) or an NVIDIA GPU (CUDA) when available and other
 - The script sends the full transcript to GPT-4o without splitting it into chunks, so long videos can exceed the model's context limit.
 - Only process videos you have the right to download and transcribe.
 
+## License
+
+This project is licensed under the [MIT License](LICENSE).
+
 ## Contact
 
 Open an issue in this repository, or email [j@aspertw.com](mailto:j@aspertw.com).
