@@ -1,46 +1,51 @@
 # YouTubeTranscriber
 
-YouTubeTranscriber turns a YouTube video into a readable transcript and a timeline of the topics discussed. It downloads the audio with yt-dlp, transcribes it locally with [OpenAI Whisper](https://github.com/openai/whisper), and then sends the transcript to GPT-4o for cleanup and topic detection.
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/downloads/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
-```text
-YouTube URL -> yt-dlp (MP3 audio) -> Whisper (local transcription)
-                                        |-> GPT-4o -> cleaned transcript
-                                        '-> GPT-4o -> topic timeline
+Turns a YouTube video into a cleaned transcript and a topic timeline. Downloads audio with `yt-dlp`, transcribes locally with [OpenAI Whisper](https://github.com/openai/whisper), and sends the transcript to GPT-4o for cleanup and topic segmentation.
+
+## Pipeline
+
+```mermaid
+flowchart LR
+    U[YouTube URL] --> D[yt-dlp<br/>MP3 audio]
+    D --> W[OpenAI Whisper<br/>local transcription]
+    W --> C[GPT-4o<br/>cleaned transcript]
+    W --> T[GPT-4o<br/>topic timeline]
 ```
 
 ## Output
 
-If the source audio is still in `transcripts/`, the script reuses it instead of downloading it again.
+If the downloaded audio or Whisper transcript for the same video title already exists in `transcripts/`, subsequent runs reuse it instead of redoing that step. If the GPT step fails, the Whisper files are preserved.
 
-Files are saved in `transcripts/<video title>/`, with a shared timestamp in each filename:
+Files are saved under `transcripts/<video title>/` with a shared timestamp:
 
 | File | Contents |
 | --- | --- |
-| `whisper_raw_<timestamp>.json` | Original Whisper output |
+| `whisper_raw_<timestamp>.json` | Raw Whisper output with timestamps |
 | `whisper_text_<timestamp>.txt` | Plain-text Whisper transcript |
-| `gpt_transcript_<timestamp>.txt` | Transcript cleaned up and divided into paragraphs |
-| `gpt_topics_<timestamp>.txt` | Topic timeline generated from the timestamped transcript |
+| `gpt_transcript_<timestamp>.txt` | Cleaned, paragraphed transcript |
+| `gpt_topics_<timestamp>.txt` | Topic timeline generated from timestamped segments |
 
-The current prompts ask GPT to write the cleanup and topic timeline in Chinese. If a later run uses the same video title, the script reuses the saved Whisper transcription. If the GPT step fails, the Whisper files are kept.
+The current prompts ask GPT-4o to write the cleaned transcript and topic timeline in Chinese.
 
-## Setup
+## Quick start
 
-You need Python, [FFmpeg](https://ffmpeg.org/), and an OpenAI API key.
+Requires Python 3.10+, [FFmpeg](https://ffmpeg.org/), and an OpenAI API key.
 
 ```bash
 git clone https://github.com/jasperbug/YouTubeTranscriber.git
 cd YouTubeTranscriber
-python -m venv .venv
+python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env_ .env
 ```
 
-On Windows, activate the environment with `.venv\Scripts\activate`.
+On Windows, activate the environment with `.venv\Scripts\activate`. Install FFmpeg via `brew install ffmpeg` (macOS) or `sudo apt install ffmpeg` (Ubuntu/Debian).
 
-Install FFmpeg with `brew install ffmpeg` on macOS or `sudo apt install ffmpeg` on Ubuntu/Debian.
-
-Open `.env` and fill in your API key:
+Edit `.env`:
 
 ```dotenv
 OPENAI_API_KEY=your_openai_api_key
@@ -50,9 +55,9 @@ LANGUAGE=zh
 
 | Variable | Description | Default |
 | --- | --- | --- |
-| `OPENAI_API_KEY` | Key used for the two GPT-4o requests | Required |
-| `WHISPER_MODEL` | Whisper model size, such as `tiny`, `base`, `small`, `medium`, or `large` | `small` |
-| `LANGUAGE` | Spoken language for transcription, such as `zh`, `en`, or `ja` | `zh` |
+| `OPENAI_API_KEY` | API key used for the two GPT-4o requests | Required |
+| `WHISPER_MODEL` | Whisper model size (`tiny`, `base`, `small`, `medium`, `large`) | `small` |
+| `LANGUAGE` | Spoken language code (`zh`, `en`, `ja`, etc.) | `zh` |
 
 ## Usage
 
@@ -60,17 +65,26 @@ LANGUAGE=zh
 python yttr.py "https://www.youtube.com/watch?v=VIDEO_ID"
 ```
 
-Whisper uses an Apple GPU (MPS) or an NVIDIA GPU (CUDA) when available and otherwise runs on CPU. The installed PyTorch build needs to support the GPU you want to use.
+Whisper automatically uses Apple Silicon (MPS) or NVIDIA (CUDA) when available in your PyTorch installation, and falls back to CPU otherwise.
+
+## Project layout
+
+```text
+yttr.py            CLI entry point (download, Whisper transcription, GPT-4o cleanup & topics)
+requirements.txt   Python dependencies
+.env_              Example environment file
+LICENSE            MIT license
+```
 
 ## Limitations
 
-- The script sends the full transcript to GPT-4o without splitting it into chunks, so long videos can exceed the model's context limit.
+- Sends the full transcript to GPT-4o without chunking, so very long videos can exceed the context window.
 - Only process videos you have the right to download and transcribe.
+
+## Author
+
+Built by [Jasper Tsai](https://github.com/jasperbug) ([LinkedIn](https://www.linkedin.com/in/jasper850903) · [j@aspertw.com](mailto:j@aspertw.com)).
 
 ## License
 
-This project is licensed under the [MIT License](LICENSE).
-
-## Contact
-
-Open an issue in this repository, or email [j@aspertw.com](mailto:j@aspertw.com).
+[MIT](LICENSE) © 2026 Jasper Tsai
