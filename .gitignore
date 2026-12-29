@@ -1,0 +1,45 @@
+# Secrets and local configuration
+.env
+.env.*
+!.env_
+!.env.example
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+*.egg-info/
+build/
+dist/
+.ipynb_checkpoints/
+
+# Downloaded audio and generated transcripts
+/transcripts/
+*.mp3
+*.mp4
+*.m4a
+*.wav
+*.webm
+*.aac
+*.flac
+*.ogg
+*.opus
+*.part
+*.ytdl
+*.pt
+
+# OS and editors
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.log
